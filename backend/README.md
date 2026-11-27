@@ -1,173 +1,47 @@
-# Prospecta Aqui — Backend
+# Backend do Prospecta Aqui
 
-API REST do **Prospecta Aqui**, um sistema de geração de leads para prospecção B2B. Responsável por consultar empresas no Google Places API (Text Search New) e retornar os dados formatados.
+API REST que consulta empresas no Google Places Text Search e devolve os dados formatados. Faz parte do projeto Prospecta Aqui e funciona de forma independente do frontend.
 
 ## Requisitos
 
-- [Bun](https://bun.sh/) 1.0+
-- Chave da Google Places API
+- Bun 1.0 ou superior.
+- Chave da Places API (New) com a API ativada no Google Cloud.
 
-## Instalação
+## Instalação e configuração
 
 ```bash
 bun install
-```
-
-## Configuração
-
-Copie o arquivo de exemplo e preencha com suas variáveis:
-
-```bash
 cp .env.example .env
 ```
 
-### Variáveis de ambiente
+Variáveis do arquivo `.env`. `PORT` define a porta do servidor, com padrão 3000. `GOOGLE_PLACES_API_KEY` é obrigatória: sem ela o processo encerra na inicialização. `CORS_ORIGIN` lista as origens permitidas, separadas por vírgula, com padrão `http://localhost:5173`.
 
-| Variável               | Descrição                              |
-| ---------------------- | -------------------------------------- |
-| `PORT`                 | Porta do servidor (padrão: `3000`)     |
-| `GOOGLE_PLACES_API_KEY` | Chave da Google Places API (obrigatória) |
-| `CORS_ORIGIN`          | Origem permitida no CORS               |
-
-### Como obter a Google Places API Key
-
-1. Acesse o [Google Cloud Console](https://console.cloud.google.com/).
-2. Crie um projeto (ou selecione um existente).
-3. Ative a **Places API (New)**.
-4. Crie uma credencial em **APIs e serviços > Credenciais**.
-5. Restrinja a chave para a Places API (recomendado).
-6. Copie a chave para o `.env`.
+No Google Cloud Console, ative a Places API (New), gere uma credencial em APIs e serviços, aba Credenciais, e copie o valor para o `.env`.
 
 ## Execução
-
-### Desenvolvimento
 
 ```bash
 bun run dev
 ```
 
-### Build
-
-```bash
-bun run build
-```
-
-### Produção
-
-```bash
-bun run start
-```
-
-## Scripts
-
-| Comando         | Descrição           |
-| --------------- | ------------------- |
-| `bun run dev`  | Servidor de desenvolvimento |
-| `bun run build`| Build de produção   |
-| `bun run start`| Servidor de produção |
-| `bun run lint` | Análise estática    |
+A API escuta em `http://localhost:3000` por padrão. O comando `bun run build` gera a pasta `dist`, `bun run start` executa o build, `bun run lint` roda o ESLint e `bun run format` aplica o Prettier.
 
 ## Endpoints
 
-### GET /health
+`GET /health` devolve `{"status":"ok"}`.
 
-Health check.
-
-**Resposta:**
-
-```json
-{ "status": "ok" }
-```
-
-### POST /api/negocios/buscar
-
-Busca empresas por segmento e localidade.
-
-**Body:**
-
-```json
-{
-  "segmento": "restaurante",
-  "localidade": "Barretos - SP"
-}
-```
-
-**Resposta (200):**
-
-```json
-[
-  {
-    "id": "ChIJ...",
-    "nome": "Empresa Exemplo",
-    "telefone": "(17) 3333-4444",
-    "endereco": "Rua Exemplo, 100 - Barretos - SP",
-    "avaliacao": 4.7,
-    "quantidadeAvaliacoes": 152,
-    "site": "https://www.exemplo.com.br",
-    "googleMaps": "https://www.google.com/maps/...",
-    "possuiSite": true
-  }
-]
-```
-
-**Exemplo com curl:**
+`POST /api/negocios/buscar` recebe um corpo com `segmento` e `localidade`, ambos com no mínimo 2 caracteres, e devolve uma lista de empresas. Cada item traz `id`, `nome`, `telefone`, `endereco`, `avaliacao`, `quantidadeAvaliacoes`, `site`, `googleMaps` e `possuiSite`.
 
 ```bash
 curl -X POST http://localhost:3000/api/negocios/buscar \
   -H "Content-Type: application/json" \
-  -d '{
-    "segmento": "restaurante",
-    "localidade": "Barretos - SP"
-  }'
+  -d '{"segmento":"restaurante","localidade":"Barretos, SP"}'
 ```
 
-## Tratamento de erros
+A busca usa `textQuery` no formato `<segmento> em <localidade>`, página de 20 resultados e timeout de 8 segundos. Não há banco de dados nem cache. O limite é de 30 requisições por minuto por IP.
 
-| Status | Descrição                                  |
-| ------ | ------------------------------------------ |
-| 400    | Body inválido (campos ausentes ou curtos)  |
-| 404    | Rota não encontrada                        |
-| 500    | Erro interno do servidor                   |
-| 502    | Falha ao consultar o Google Places        |
+Erros possíveis: 400 para corpo inválido, 404 para rota inexistente, 429 para limite de requisições, 502 para falha na consulta externa e 504 para timeout. Corpos de erro têm o campo `erro`, e erros de validação incluem `detalhes` com campo e mensagem.
 
-**Exemplo de erro 400:**
+## Tecnologias
 
-```json
-{ "erro": "segmento e localidade são obrigatórios" }
-```
-
-**Exemplo de erro 502:**
-
-```json
-{ "erro": "Não foi possível consultar o Google Places" }
-```
-
-## Estrutura do projeto
-
-```text
-backend/
-├── src/
-│   ├── app.ts                  # Configuração do Express
-│   ├── server.ts               # Entry point do servidor
-│   ├── routes/
-│   │   └── negocio.routes.ts   # Rotas de negócios
-│   ├── controllers/
-│   │   └── negocio.controller.ts
-│   ├── services/
-│   │   └── google-places.service.ts
-│   ├── schemas/
-│   │   └── negocio.schema.ts
-│   ├── types/
-│   │   └── negocio.ts
-│   ├── config/
-│   │   └── env.ts
-│   └── middlewares/
-│       └── error-handler.ts
-├── .env.example
-├── .gitignore
-├── bun.lock
-├── eslint.config.js
-├── package.json
-├── prettier.config.js
-└── tsconfig.json
-```
+TypeScript, Express 4, Zod, Bun e Google Places API (New). As chamadas externas usam `fetch` nativo.

@@ -1,102 +1,24 @@
-# Prospecta Aqui — Frontend
+# Frontend do Prospecta Aqui
 
-Interface web do **Prospecta Aqui**, um sistema de geração de leads para prospecção B2B.
+Interface web do projeto Prospecta Aqui. Hoje é uma landing page institucional com páginas de login e cadastro. Os formulários validam os campos, mas não autenticam: os dados são exibidos no console do navegador. A interface não chama a API do backend.
 
 ## Requisitos
 
-- [Bun](https://bun.sh/) 1.0+
-- Node.js 18+ (opcional, caso não use Bun)
+Bun 1.0 ou superior.
 
-## Instalação
+## Instalação e execução
 
 ```bash
 bun install
-```
-
-## Configuração
-
-Copie o arquivo de exemplo e preencha com suas variáveis:
-
-```bash
-cp .env.example .env.local
-```
-
-### Variáveis de ambiente
-
-| Variável | Descrição |
-| -------- | --------- |
-| `NEXT_PUBLIC_API_URL` | URL do backend (padrão: `http://localhost:3000`) |
-
-## Execução
-
-### Desenvolvimento
-
-```bash
 bun run dev
 ```
 
-O servidor sobe em `http://localhost:3000`.
+O servidor abre em `http://localhost:3000`. Para gerar o build, use `bun run build`, e para servi-lo, `bun run start`. O comando `bun run lint` roda o ESLint.
 
-### Build
+## Estrutura
 
-```bash
-bun run build
-```
+As rotas ficam em `app`, com início, login e cadastro. Os componentes da landing page estão em `components/home`, os formulários em `components/login` e `components/signup`, e os componentes de interface em `components/ui`. Os schemas de validação ficam em `zod`.
 
-### Produção
+## Tecnologias
 
-```bash
-bun run start
-```
-
-## Scripts
-
-| Comando         | Descrição           |
-| --------------- | ------------------- |
-| `bun run dev`  | Servidor de desenvolvimento |
-| `bun run build`| Build de produção   |
-| `bun run start`| Servidor de produção |
-| `bun run lint` | Análise estática    |
-
-## Stack
-
-- **Next.js 16** (App Router)
-- **React 19**
-- **TypeScript**
-- **Tailwind CSS 4**
-- **shadcn/ui** (componentes)
-- **React Hook Form** + **Zod** (validação de formulários)
-- **Bun** (package manager)
-
-## Estrutura do projeto
-
-```text
-frontend/
-├── app/                    # Rotas (App Router)
-│   ├── layout.tsx          # Layout raiz
-│   ├── page.tsx            # Página inicial
-│   ├── globals.css         # Estilos globais
-│   ├── login/page.tsx      # Página de login
-│   └── signup/page.tsx     # Página de cadastro
-├── components/
-│   ├── home/               # Componentes da landing page
-│   ├── login/              # Formulário de login
-│   ├── signup/             # Formulário de cadastro
-│   ├── ui/                 # Componentes shadcn/ui
-│   ├── logo.tsx            # Logo
-│   └── google-button.tsx   # Botão de login Google
-├── hooks/
-│   └── use-mobile.ts       # Hook para detectar mobile
-├── lib/
-│   └── utils.ts            # Funções utilitárias
-├── zod/
-│   ├── login.ts            # Schema de validação do login
-│   └── signup.ts           # Schema de validação do cadastro
-├── .env.example            # Exemplo de variáveis de ambiente
-├── .gitignore
-├── eslint.config.mjs
-├── next.config.ts
-├── package.json
-├── postcss.config.mjs
-└── tsconfig.json
-```
+Next.js 16 com App Router, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, React Hook Form, Zod e Bun.
